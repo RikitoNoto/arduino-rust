@@ -1,0 +1,15 @@
+[build]
+target = "avr-none"
+rustflags = ["-C", "target-cpu=atmega328p"]
+
+[unstable]
+build-std = ["core"]
+
+[target.avr-none]
+runner = "ravedude uno -cb 9600"   # ravedude を使う場合
+
+# Cargo versions before 2021-02-23 won't recognize this: https://github.com/rust-lang/cargo/pull/9175
+[env]
+AVR_CPU_FREQUENCY_HZ = "16_000_000"
+# avr-none ターゲットでは ruduino(target-cpu-fetch)が MCU 名を推測できないため明示指定
+_DYLAN_RUST_TARGET_CPU_FORCE_OVERRIDE = "atmega328p"

@@ -1,0 +1,17 @@
+[package]
+name = "blink"
+version = "0.1.0"
+authors = ["Dylan McKay <me@dylanmckay.io>"]
+edition = '2018'
+
+[dependencies]
+ruduino = { git = "https://github.com/avr-rust/ruduino", branch = "master", default-features = false }
+
+[profile.release]
+opt-level = 'z'
+lto = true
+strip = true
+panic = "abort"
+
+[profile.dev]
+panic = "abort"
