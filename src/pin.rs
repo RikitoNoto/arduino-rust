@@ -4,19 +4,42 @@ pub struct DigitalIO<P: Pin> {
     _pin: PhantomData<P>,
 }
 
+pub trait DigitalOutput {
+    fn set_high(&self);
+    fn set_low(&self);
+}
+
+pub trait DigitalInput {
+    fn is_high(&self) -> bool;
+    fn is_low(&self) -> bool;
+}
+
 impl<P: Pin> DigitalIO<P> {
-    pub fn output() -> Self {
+    pub fn output() -> impl DigitalOutput {
         P::set_output();
         Self { _pin: PhantomData }
     }
-    pub fn input() -> Self {
+    pub fn input() -> impl DigitalInput {
         P::set_input();
         Self { _pin: PhantomData }
     }
-    pub fn set_high(&self) {
+}
+
+impl<P: Pin> DigitalOutput for DigitalIO<P> {
+    fn set_high(&self) {
         P::set_high();
     }
-    pub fn set_low(&self) {
+    fn set_low(&self) {
         P::set_low();
     }
 }
+
+impl<P: Pin> DigitalInput for DigitalIO<P> {
+    fn is_high(&self) -> bool {
+        P::is_high()
+    }
+    fn is_low(&self) -> bool {
+        P::is_low()
+    }
+}
+

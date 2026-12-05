@@ -5,7 +5,7 @@ mod pin;
 mod serial;
 
 use crate::pin::DigitalIO;
-// use crate::serial;
+use crate::pin::DigitalOutput;
 use ruduino::cores::current::port;
 
 #[no_mangle]
