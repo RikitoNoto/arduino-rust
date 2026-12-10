@@ -15,11 +15,11 @@ pub trait DigitalInput {
 }
 
 impl<P: Pin> DigitalIO<P> {
-    pub fn output() -> impl DigitalOutput {
+    pub fn output() -> Self {
         P::set_output();
         Self { _pin: PhantomData }
     }
-    pub fn input() -> impl DigitalInput {
+    pub fn input() -> Self {
         P::set_input();
         Self { _pin: PhantomData }
     }

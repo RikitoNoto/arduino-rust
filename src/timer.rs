@@ -16,7 +16,7 @@ impl Timer {
   pub fn init(&self){
     Timer16::setup()
         .waveform_generation_mode(WaveformGenerationMode16::Normal)
-        .clock_source(ClockSource16::Prescale1024)
+        .clock_source(ClockSource16::Prescale8)
         .configure();
   }
 
@@ -27,25 +27,45 @@ impl Timer {
       }
       TIFR1::write(TIFR1::TOV1);
   }
-  pub fn read_ns(&self) -> Option<u32> {
+
+  pub fn read(&self) -> Option<u32>{
       let count = unsafe {
           let lo = read_volatile(TCNT1L);
           let hi = read_volatile(TCNT1H);
           (u16::from(hi) << 8) | u16::from(lo)
       } as u32;
-      if TIFR1::is_set(TIFR1::TOV1) { None } else { Some(count * 1024 / 16_000_000 * 1_000_000_000) }
+      if TIFR1::is_set(TIFR1::TOV1) { None } else { Some(count) }
   }
 
-  pub fn read_micros(&self) -> Option<u32> {
-    match self.read_ns(){
-      Some(ns) => Some(ns / 1000),
+  pub fn count_to_ns(&self, count: u32) -> u32 {
+    count * 8 * (1_000 / 16) // (1_000_000_000 / 16_000_000)をオーバーフローしないように約分
+  }
+
+  pub fn count_to_us(&self, count: u32) -> u32 {
+    self.count_to_ns(count) / 1000
+  }
+
+  pub fn count_to_ms(&self, count: u32) -> u32 {
+    self.count_to_us(count) / 1000
+  }
+
+  pub fn read_ns(&self) -> Option<u32> {
+    match self.read(){
+      Some(count) => Some(self.count_to_ns(count)),
+      None => None,
+    }
+  }
+
+  pub fn read_us(&self) -> Option<u32> {
+    match self.read(){
+      Some(count) => Some(self.count_to_us(count)),
       None => None,
     }
   }
 
   pub fn read_ms(&self) -> Option<u32> {
-    match self.read_micros(){
-      Some(ns) => Some(ns / 1000),
+    match self.read(){
+      Some(count) => Some(self.count_to_ms(count)),
       None => None,
     }
   }
