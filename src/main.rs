@@ -7,7 +7,6 @@ mod timer;
 mod dht11;
 
 use crate::dht11::TemperatureAndHumiditySensor;
-use crate::dht11::test;
 use crate::pin::DigitalIO;
 use crate::pin::DigitalOutput;
 use crate::serial::print;
@@ -48,16 +47,21 @@ pub extern "C" fn main() {
 
     loop {
         let sensor = dht11::Dht11::<port::B0>::new();
-        let result = sensor.read();
+        match sensor.read() {
+            Ok(result) => {
 
-        print("temp: ");
-        print(result.temperature_str().as_str());
-        print("C\n");
-        print("hum: ");
-        print(result.humidity_str().as_str());
-        print("%\n");
+                print("temp: ");
+                print(result.temperature_str().as_str());
+                print("C\n");
+                print("hum: ");
+                print(result.humidity_str().as_str());
+                print("%\n");
+            },
+            Err(err) => {
+                print("failed read sensor\n");
+            }
 
-        // test();
+        }
         ruduino::delay::delay_ms(5000);
     }
 }
