@@ -1,4 +1,8 @@
 use ruduino::legacy::serial;
+use core::sync::atomic::{AtomicBool, Ordering};
+
+static READY: AtomicBool = AtomicBool::new(false);
+
 
 pub fn init_serial() {
     const CPU_FREQUENCY_HZ: u64 = 16_000_000;
@@ -11,9 +15,13 @@ pub fn init_serial() {
         .parity(serial::Parity::Disabled)
         .stop_bits(serial::StopBits::OneBit)
         .configure();
+    READY.store(true, Ordering::Release);
 }
 
 pub fn print(string: &str) {
+    if !READY.load(Ordering::Relaxed) {
+        init_serial();
+    }
     for b in string.bytes() {
         serial::transmit(b);
     }

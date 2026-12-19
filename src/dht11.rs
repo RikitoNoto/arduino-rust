@@ -55,9 +55,9 @@ impl<P: Pin> Dht11<P> {
       Self { _pin: PhantomData }
   }
 
-  fn send_request_signal(&self) {
-    
-    let outputpin = DigitalIO::<P>::output();
+  fn send_request_signal(&self, pin: &DigitalIO<P>) {
+    pin.set_output();
+    let outputpin = pin;
 
     outputpin.set_high();
     ruduino::delay::delay_ms(100); // 開始時に100millsHIGHにする
@@ -106,8 +106,9 @@ impl<P: Pin> Dht11<P> {
     Ok(())
   }
 
-  fn read_response(&self, response: &mut [(u32,u32); 40]) -> [u8; 5] {
-    let input_pin = DigitalIO::<P>::input();
+  fn read_response(&self, pin: &DigitalIO<P>, response: &mut [(u32,u32); 40]) -> [u8; 5] {
+    pin.set_input();
+    let input_pin = pin;
     let timer = Timer {};
     timer.init();
 
@@ -127,10 +128,11 @@ impl<P: Pin> Dht11<P> {
 
 impl<P: Pin> TemperatureAndHumiditySensor for Dht11<P> {
   fn read(&self) -> Result<TemperatureAndHumidity, TemperatureAndHumiditySensorError> {
+    let pin = DigitalIO::new();
     let mut response  = [(0u32,0u32); 40]; // 配列の初期化は時間がかかるので、センサーが返答開始する前に実施
 
-    self.send_request_signal();
-    let response_bytes = self.read_response(&mut response);
+    self.send_request_signal(&pin);
+    let response_bytes = self.read_response(&pin, &mut response);
 
     if let  Err(err) = self.validate_response(&response_bytes) {
       return Err(err)

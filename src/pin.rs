@@ -15,13 +15,28 @@ pub trait DigitalInput {
 }
 
 impl<P: Pin> DigitalIO<P> {
-    pub fn output() -> Self {
-        P::set_output();
+    pub fn new() -> Self {
         Self { _pin: PhantomData }
     }
+
+    pub fn output() -> Self {
+        let instance = Self::new();
+        instance.set_output();
+        instance
+    }
+
     pub fn input() -> Self {
+        let instance = Self::new();
+        instance.set_input();
+        instance
+    }
+
+    pub fn set_input(&self) {
         P::set_input();
-        Self { _pin: PhantomData }
+    }
+
+    pub fn set_output(&self) {
+        P::set_output();
     }
 }
 
